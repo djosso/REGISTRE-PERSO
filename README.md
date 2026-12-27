@@ -76,6 +76,9 @@ input,select,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radiu
       <h3>➕ Ajouter une information</h3>
       <input id="infoTitre" placeholder="Titre * Ex : Carte d'identité, Maman, Moto Haojue...">
       <textarea id="infoDetail" rows="4" placeholder="Détails : numéro, date, adresse, remarque... Écris tout ce que tu veux conserver."></textarea>
+      <label style="display:block;margin:8px 0"><b>📷 Photo (optionnel) :</b>
+<input type="file" id="infoPhoto" accept="image/*" onchange="lirePhoto(this)"></label>
+<img id="apercuPhoto" style="display:none;width:100%;border-radius:10px;margin:6px 0">
       <button class="btn orange" style="width:100%" onclick="ajouterInfo()">✅ ENREGISTRER</button>
     </div>
     <div id="listeInfos"></div>
@@ -98,7 +101,29 @@ const RUBRIQUES = [
   {id:"fichiers", nom:"📁 Mes fichiers"}
 ];
 let rubriqueActuelle = null;
-
+let photoTemp = "";
+function lirePhoto(input){
+  let fichier = input.files[0];
+  if(!fichier) return;
+  let lecteur = new FileReader();
+  lecteur.onload = function(){
+    let img = new Image();
+    img.onload = function(){
+      let canvas = document.createElement('canvas');
+      let max = 1000;
+      let ratio = Math.min(1, max / Math.max(img.width, img.height));
+      canvas.width = img.width * ratio;
+      canvas.height = img.height * ratio;
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      photoTemp = canvas.toDataURL('image/jpeg', 0.7);
+      let apercu = document.getElementById('apercuPhoto');
+      apercu.src = photoTemp;
+      apercu.style.display = "block";
+    };
+    img.src = lecteur.result;
+  };
+  lecteur.readAsDataURL(fichier);
+}
 function charger(){
   try{ return JSON.parse(localStorage.getItem('registrePerso')) || null; }catch(e){ return null; }
 }
@@ -177,8 +202,13 @@ function ajouterInfo(){
   let detail = document.getElementById('infoDetail').value.trim();
   if(!titre){ alert("Mets un titre d'abord."); return; }
   let d = charger();
-  d.infos[rubriqueActuelle].push({titre:titre, detail:detail, date:new Date().toLocaleDateString()});
+    d.infos[rubriqueActuelle].push({titre:titre, detail:detail, photo:photoTemp, date:new Date().toLocaleDateString()});
   sauver(d);
+  document.getElementById('infoTitre').value = "";
+  document.getElementById('infoDetail').value = "";
+  document.getElementById('infoPhoto').value = "";
+  document.getElementById('apercuPhoto').style.display = "none";
+  photoTemp = "";
   document.getElementById('infoTitre').value = "";
   document.getElementById('infoDetail').value = "";
   afficherInfos();
@@ -193,6 +223,7 @@ function afficherInfos(){
   zone.innerHTML = liste.map((info,i)=>`
     <div class="card">
       <b>${info.titre}</b> <span class="badge">${info.date}</span>
+      ${info.photo ? `<img src="${info.photo}" style="width:100%;border-radius:10px;margin:8px 0">` : ""}
       <p style="white-space:pre-wrap">${info.detail}</p>
       <button class="btn rouge" onclick="supprimerInfo(${i})">🗑️ Supprimer</button>
     </div>`).join('');

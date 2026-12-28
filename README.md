@@ -79,7 +79,11 @@ input,select,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radiu
       <label style="display:block;margin:8px 0"><b>📷 Photo (optionnel) :</b>
 <input type="file" id="infoPhoto" accept="image/*" onchange="lirePhoto(this)"></label>
 <img id="apercuPhoto" style="display:none;width:100%;border-radius:10px;margin:6px 0">
-      <button class="btn orange" style="width:100%" onclick="ajouterInfo()">✅ ENREGISTRER</button>
+      <button class="btn orange" style="width:100%" onclick="ajouterInfo()">✅ 
+      <label style="display:block;margin:8px 0"><b>📎 Document PDF (optionnel) :</b>
+<input type="file" id="infoDoc" accept=".pdf,image/*" onchange="lireDoc(this)"></label>
+<p id="nomDoc" style="font-size:13px;color:#555"></p>
+<button id="btnAnnuler" onclick="annulerModif()" style="display:none;background:#eee;color:#333">✖ Annuler la modification</button>  ENREGISTRER</button>
     </div>
     <div id="listeInfos"></div>
   </div>
@@ -102,6 +106,45 @@ const RUBRIQUES = [
 ];
 let rubriqueActuelle = null;
 let photoTemp = "";
+  let docTemp = null;
+let indexModif = -1;
+function lireDoc(input){
+  let f = input.files[0];
+  if(!f) return;
+  if(f.size > 2000000){ alert("Document trop lourd (max 2 Mo)."); input.value=""; return; }
+  let lecteur = new FileReader();
+  lecteur.onload = function(){
+    docTemp = {nom:f.name, data:lecteur.result};
+    document.getElementById('nomDoc').textContent = "📎 " + f.name;
+  };
+  lecteur.readAsDataURL(f);
+}
+function modifierInfo(i){
+  let d = donnees();
+  let info = d.infos[rubriqueActuelle][i];
+  indexModif = i;
+  document.getElementById('infoTitre').value = info.titre;
+  document.getElementById('infoDetail').value = info.detail || "";
+  photoTemp = info.photo || "";
+  docTemp = info.doc || null;
+  let apercu = document.getElementById('apercuPhoto');
+  if(photoTemp){ apercu.src = photoTemp; apercu.style.display = "block"; }
+  document.getElementById('nomDoc').textContent = docTemp ? "📎 " + docTemp.nom : "";
+  document.getElementById('btnEnregistrer').textContent = "💾 Enregistrer la modification";
+  document.getElementById('btnAnnuler').style.display = "block";
+  window.scrollTo(0,0);
+}
+function annulerModif(){
+  indexModif = -1; photoTemp = ""; docTemp = null;
+  document.getElementById('infoTitre').value = "";
+  document.getElementById('infoDetail').value = "";
+  document.getElementById('infoPhoto').value = "";
+  document.getElementById('infoDoc').value = "";
+  document.getElementById('apercuPhoto').style.display = "none";
+  document.getElementById('nomDoc').textContent = "";
+  document.getElementById('btnEnregistrer').textContent = "➕ Enregistrer";
+  document.getElementById('btnAnnuler').style.display = "none";
+}
 function lirePhoto(input){
   let fichier = input.files[0];
   if(!fichier) return;
@@ -200,20 +243,18 @@ function retourAccueil(){
 function ajouterInfo(){
   let titre = document.getElementById('infoTitre').value.trim();
   let detail = document.getElementById('infoDetail').value.trim();
-  if(!titre){ alert("Mets un titre d'abord."); return; }
-  let d = charger();
-    d.infos[rubriqueActuelle].push({titre:titre, detail:detail, photo:photoTemp, date:new Date().toLocaleDateString()});
+  if(!titre){ alert("Écris au moins un titre."); return; }
+  let d = donnees();
+  let info = {titre:titre, detail:detail, photo:photoTemp, doc:docTemp, date:new Date().toLocaleDateString()};
+  if(indexModif >= 0){
+    d.infos[rubriqueActuelle][indexModif] = info;
+  } else {
+    d.infos[rubriqueActuelle].push(info);
+  }
   sauver(d);
-  document.getElementById('infoTitre').value = "";
-  document.getElementById('infoDetail').value = "";
-  document.getElementById('infoPhoto').value = "";
-  document.getElementById('apercuPhoto').style.display = "none";
-  photoTemp = "";
-  document.getElementById('infoTitre').value = "";
-  document.getElementById('infoDetail').value = "";
+  annulerModif();
   afficherInfos();
-  alert("✅ Enregistré dans ton registre.");
-}
+  }
 
 function afficherInfos(){
   let d = charger();
@@ -227,6 +268,9 @@ function afficherInfos(){
       <p style="white-space:pre-wrap">${info.detail}</p>
       <button class="btn rouge" onclick="supprimerInfo(${i})">🗑️ Supprimer</button>
     </div>`).join('');
+  ${info.doc ? `<p><a href="${info.doc.data}" download="${info.doc.nom}" style="color:#1a56db;font-weight:bold">📎 Ouvrir / télécharger : ${info.doc.nom}</a></p>` : ""}
+<button onclick="modifierInfo(${i})" style="background:#f59e0b">✏️ Modifier</button>
+<button onclick="supprimerInfo(${i})" style="background:#dc2626">🗑 Supprimer</button>
 }
 
 function supprimerInfo(i){

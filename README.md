@@ -79,11 +79,11 @@ input,select,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radiu
       <label style="display:block;margin:8px 0"><b>📷 Photo (optionnel) :</b>
 <input type="file" id="infoPhoto" accept="image/*" onchange="lirePhoto(this)"></label>
 <img id="apercuPhoto" style="display:none;width:100%;border-radius:10px;margin:6px 0">
-      <button class="btn orange" style="width:100%" onclick="ajouterInfo()">✅ 
-      <label style="display:block;margin:8px 0"><b>📎 Document PDF (optionnel) :</b>
+            <label style="display:block;margin:8px 0"><b>📎 Document PDF (optionnel) :</b>
 <input type="file" id="infoDoc" accept=".pdf,image/*" onchange="lireDoc(this)"></label>
 <p id="nomDoc" style="font-size:13px;color:#555"></p>
-<button id="btnAnnuler" onclick="annulerModif()" style="display:none;background:#eee;color:#333">✖ Annuler la modification</button>  ENREGISTRER</button>
+      <button id="btnEnregistrer" class="btn orange" style="width:100%" onclick="ajouterInfo()">✅ ENREGISTRER</button>
+      <button id="btnAnnuler" class="btn grey" style="width:100%;margin-top:8px;display:none" onclick="annulerModif()">✖ Annuler la modification</button>
     </div>
     <div id="listeInfos"></div>
   </div>
@@ -120,7 +120,7 @@ function lireDoc(input){
   lecteur.readAsDataURL(f);
 }
 function modifierInfo(i){
-  let d = donnees();
+    let d = charger();
   let info = d.infos[rubriqueActuelle][i];
   indexModif = i;
   document.getElementById('infoTitre').value = info.titre;
@@ -142,7 +142,7 @@ function annulerModif(){
   document.getElementById('infoDoc').value = "";
   document.getElementById('apercuPhoto').style.display = "none";
   document.getElementById('nomDoc').textContent = "";
-  document.getElementById('btnEnregistrer').textContent = "➕ Enregistrer";
+  document.getElementById('btnEnregistrer').textContent = "✅ ENREGISTRER";
   document.getElementById('btnAnnuler').style.display = "none";
 }
 function lirePhoto(input){
@@ -244,7 +244,7 @@ function ajouterInfo(){
   let titre = document.getElementById('infoTitre').value.trim();
   let detail = document.getElementById('infoDetail').value.trim();
   if(!titre){ alert("Écris au moins un titre."); return; }
-  let d = donnees();
+    let d = charger();
   let info = {titre:titre, detail:detail, photo:photoTemp, doc:docTemp, date:new Date().toLocaleDateString()};
   if(indexModif >= 0){
     d.infos[rubriqueActuelle][indexModif] = info;
@@ -266,13 +266,10 @@ function afficherInfos(){
       <b>${info.titre}</b> <span class="badge">${info.date}</span>
       ${info.photo ? `<img src="${info.photo}" style="width:100%;border-radius:10px;margin:8px 0">` : ""}
       <p style="white-space:pre-wrap">${info.detail}</p>
+            ${info.doc ? `<p><a href="${info.doc.data}" download="${info.doc.nom}" style="color:#1a56db;font-weight:bold">📎 Ouvrir / télécharger : ${info.doc.nom}</a></p>` : ""}
+      <button class="btn orange" onclick="modifierInfo(${i})">✏️ Modifier</button>
       <button class="btn rouge" onclick="supprimerInfo(${i})">🗑️ Supprimer</button>
     </div>`).join('');
-  ${info.doc ? `<p><a href="${info.doc.data}" download="${info.doc.nom}" style="color:#1a56db;font-weight:bold">📎 Ouvrir / télécharger : ${info.doc.nom}</a></p>` : ""}
-<button onclick="modifierInfo(${i})" style="background:#f59e0b">✏️ Modifier</button>
-<button onclick="supprimerInfo(${i})" style="background:#dc2626">🗑 Supprimer</button>
-}
-
 function supprimerInfo(i){
   if(!confirm("Supprimer cette information ?")) return;
   let d = charger();

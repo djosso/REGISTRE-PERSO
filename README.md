@@ -269,7 +269,7 @@ function afficherInfos(){
             ${info.doc ? `<p><a href="${info.doc.data}" download="${info.doc.nom}" style="color:#1a56db;font-weight:bold">📎 Ouvrir / télécharger : ${info.doc.nom}</a></p>` : ""}
       <button class="btn orange" onclick="modifierInfo(${i})">✏️ Modifier</button>
       <button class="btn rouge" onclick="supprimerInfo(${i})">🗑️ Supprimer</button>
-    </div>`).join('');
+    </div>`).join('');}
 function supprimerInfo(i){
   if(!confirm("Supprimer cette information ?")) return;
   let d = charger();

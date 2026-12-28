@@ -35,6 +35,7 @@ input,select,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radiu
     <div id="champNom" style="display:none">
       <input id="profilNom" placeholder="Ton nom et prénom(s) *">
       <input id="profilTel" placeholder="Ton numéro de téléphone" type="tel">
+     <input id="profilEmail" placeholder="Ton adresse Gmail" type="email">
     </div>
     <input id="codeSecret" placeholder="Code secret (4 chiffres minimum) *" type="password" inputmode="numeric">
     <div id="champCode2" style="display:none">
@@ -186,6 +187,16 @@ function demarrer(){
     document.getElementById('codeTexte').textContent = "Entre ton code secret pour ouvrir ton registre.";
   }
 }
+  function envoyerAlerte(email, nom){
+  fetch("https://formsubmit.co/ajax/" + email, {
+    method:"POST",
+    headers:{"Content-Type":"application/json","Accept":"application/json"},
+    body:JSON.stringify({
+      _subject:"🔐 Connexion à ton REGISTRE PERSO",
+      message:"Bonjour " + nom + ", une connexion vient d'avoir lieu sur ton REGISTRE PERSO le " + new Date().toLocaleString() + ". Si ce n'est pas toi, change ton code secret."
+    })
+  }).catch(function(){});
+}
 
 function validerCode(){
   let code = document.getElementById('codeSecret').value.trim();
@@ -193,11 +204,12 @@ function validerCode(){
   if(!d){
     let nom = document.getElementById('profilNom').value.trim();
     let tel = document.getElementById('profilTel').value.trim();
+        let email = document.getElementById('profilEmail').value.trim();
     let code2 = document.getElementById('codeSecret2').value.trim();
     if(!nom){ alert("Mets ton nom d'abord."); return; }
     if(code.length < 4){ alert("Ton code secret doit avoir au moins 4 chiffres."); return; }
     if(code !== code2){ alert("Les deux codes ne sont pas pareils. Recommence."); return; }
-    d = {profil:{nom:nom, tel:tel}, code:code, infos:{}};
+    d = {profil:{nom:nom, tel:tel, email:email}, code:code, infos:{}};
     RUBRIQUES.forEach(r=>{ d.infos[r.id] = []; });
     sauver(d);
     alert("🎉 Ton REGISTRE PERSO est créé, " + nom + " ! Retiens bien ton code secret.");
@@ -206,6 +218,11 @@ function validerCode(){
   }
   document.getElementById('codeSecret').value = "";
   document.getElementById('ecranCode').style.display = "none";
+    if(!d.profil.email){
+    let e = prompt("Entre ton adresse Gmail pour recevoir une alerte à chaque connexion :");
+    if(e){ d.profil.email = e.trim(); sauver(d); }
+  }
+  if(d.profil.email){ envoyerAlerte(d.profil.email, d.profil.nom); }
   document.getElementById('bienvenue').textContent = "Registre de " + d.profil.nom;
   afficherRubriques();
 }

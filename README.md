@@ -79,7 +79,7 @@ input,select,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radiu
       <label style="display:block;margin:8px 0"><b>📷 Photo (optionnel) :</b>
 <input type="file" id="infoPhoto" accept="image/*" onchange="lirePhoto(this)"></label>
 <img id="apercuPhoto" style="display:none;width:100%;border-radius:10px;margin:6px 0">
-            <label style="display:block;margin:8px 0"><b>📎 Document PDF (optionnel) :</b>
+<label id="zoneDoc" style="display:block;margin:8px 0"><b>📎 Document PDF (optionnel) :</b>
 <input type="file" id="infoDoc" accept=".pdf,image/*" onchange="lireDoc(this)"></label>
 <p id="nomDoc" style="font-size:13px;color:#555"></p>
       <button id="btnEnregistrer" class="btn orange" style="width:100%" onclick="ajouterInfo()">✅ ENREGISTRER</button>
@@ -230,6 +230,9 @@ function ouvrirRubrique(id){
   document.getElementById('titreRubrique').textContent = r.nom;
   document.getElementById('accueil').style.display = "none";
   document.getElementById('zoneRubrique').style.display = "block";
+    let sansDoc = ["famille","contacts","dates","notes","codes"];
+  document.getElementById('zoneDoc').style.display = sansDoc.includes(id) ? "none" : "block";
+  document.getElementById('nomDoc').style.display = sansDoc.includes(id) ? "none" : "block";
   afficherInfos();
   window.scrollTo(0,0);
 }
